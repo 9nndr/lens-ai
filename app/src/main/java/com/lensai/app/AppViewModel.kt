@@ -19,7 +19,8 @@ import com.lensai.app.presets.Tool
 import com.lensai.app.settings.Prefs
 import com.lensai.app.settings.Secrets
 import com.lensai.app.storage.ImageStore
-import com.lensai.app.ui.Screen
+import com.lensai.app.editor.EditSnapshot
+import com.lensai.app.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,23 +66,14 @@ data class AppState(
     val imageHeight: Int = 0,
 )
 
-private data class Snapshot(
-    val params: Params,
-    val sourcePath: String?,
-    val sourcePreview: Bitmap?,
-    val presetId: String?,
-    val presetName: String?,
-    val editType: String,
-)
-
 class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _state = MutableStateFlow(AppState())
     val state: StateFlow<AppState> = _state.asStateFlow()
 
-    private val undoStack = ArrayDeque<Snapshot>()
-    private val redoStack = ArrayDeque<Snapshot>()
-    private var pendingSnapshot: Snapshot? = null
+    private val undoStack = ArrayDeque<EditSnapshot>()
+    private val redoStack = ArrayDeque<EditSnapshot>()
+    private var pendingEditSnapshot: EditSnapshot? = null
     private val renderChannel = Channel<Unit>(Channel.CONFLATED)
     private val aiClient = AiClient(app)
     private val dao = (app as LensApp).database.editDao()
@@ -171,7 +163,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             val (file, bitmap) = loaded
-            undoStack.clear(); redoStack.clear(); pendingSnapshot = null
+            undoStack.clear(); redoStack.clear(); pendingEditSnapshot = null
             _state.update {
                 it.copy(
                     screen = Screen.Editor,
@@ -270,7 +262,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setFaceFeather(value: Float) {
         val s = _state.value
-        if (pendingSnapshot == null) pendingSnapshot = snapshotOf(s)
+        if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)
         _state.update { it.copy(params = it.params.copy(faceFeather = value.coerceIn(0f, 1f))) }
         renderChannel.trySend(Unit)
     }
@@ -281,14 +273,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setValue(value: Float) {
         val s = _state.value
         val tool = s.activeTool ?: return
-        if (pendingSnapshot == null) pendingSnapshot = snapshotOf(s)
+        if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)
         _state.update { it.copy(params = it.params.with(tool, value)) }
         renderChannel.trySend(Unit)
     }
 
     fun commitPending() {
-        val snapshot = pendingSnapshot ?: return
-        pendingSnapshot = null
+        val snapshot = pendingEditSnapshot ?: return
+        pendingEditSnapshot = null
         pushUndo(snapshot)
     }
 
@@ -309,7 +301,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setCurvePoint(which: String, value: Float) {
         val s = _state.value
-        if (pendingSnapshot == null) pendingSnapshot = snapshotOf(s)
+        if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)
         val params = when (which) {
             "black" -> s.params.copy(curveBlack = value)
             "white" -> s.params.copy(curveWhite = value)
@@ -386,7 +378,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setFaceArea(cx: Float, cy: Float, rx: Float, ry: Float) {
         val s = _state.value
-        if (pendingSnapshot == null) pendingSnapshot = snapshotOf(s)
+        if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)
         _state.update {
             it.copy(
                 params = it.params.copy(
@@ -683,7 +675,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { if (it.sourcePreview === source) it.copy(preview = out) else it }
     }
 
-    private fun snapshotOf(s: AppState) = Snapshot(
+    private fun snapshotOf(s: AppState) = EditSnapshot(
         params = s.params,
         sourcePath = s.sourcePath,
         sourcePreview = s.sourcePreview,
@@ -692,14 +684,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         editType = s.editType,
     )
 
-    private fun pushUndo(snapshot: Snapshot) {
+    private fun pushUndo(snapshot: EditSnapshot) {
         undoStack.addLast(snapshot)
         while (undoStack.size > 12) undoStack.removeFirst()
         redoStack.clear()
         _state.update { it.copy(canUndo = undoStack.isNotEmpty(), canRedo = false) }
     }
 
-    private fun restore(snapshot: Snapshot) {
+    private fun restore(snapshot: EditSnapshot) {
         _state.update {
             it.copy(
                 params = snapshot.params,

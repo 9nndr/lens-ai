@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import com.lensai.app.imageprocessing.BitmapUtils
+import com.lensai.app.network.Http
 import com.lensai.app.settings.Prefs
 import com.lensai.app.settings.Secrets
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.io.ByteArrayOutputStream
-import java.util.concurrent.TimeUnit
 
 sealed interface AiResult {
     data class Ok(val bitmap: Bitmap) : AiResult
@@ -28,11 +28,7 @@ sealed interface AiResult {
 
 class AiClient(private val context: Context) {
 
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(120, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
-        .build()
+    private val http: OkHttpClient = Http.client
 
     suspend fun edit(source: Bitmap, instruction: String): AiResult = withContext(Dispatchers.IO) {
         val mode = Prefs.aiMode(context)

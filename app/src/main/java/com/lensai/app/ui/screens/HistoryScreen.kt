@@ -42,9 +42,7 @@ import com.lensai.app.AppViewModel
 import com.lensai.app.R
 import com.lensai.app.ui.components.SurfaceCard
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.lensai.app.utils.formatTimestamp
 
 @Composable
 fun HistoryScreen(vm: AppViewModel, state: AppState) {
@@ -99,8 +97,7 @@ fun HistoryScreen(vm: AppViewModel, state: AppState) {
                                         fontWeight = FontWeight.Medium,
                                     )
                                     Text(
-                                        text = SimpleDateFormat("d MMM yyyy · HH:mm", Locale.getDefault())
-                                            .format(Date(record.timestamp)),
+                                        text = formatTimestamp(record.timestamp),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

@@ -41,7 +41,7 @@ import com.lensai.app.BuildConfig
 import com.lensai.app.R
 import com.lensai.app.settings.Prefs
 import com.lensai.app.settings.Secrets
-import com.lensai.app.ui.Screen
+import com.lensai.app.ui.navigation.Screen
 import com.lensai.app.ui.components.SectionHeader
 import com.lensai.app.ui.components.SurfaceCard
 import com.lensai.app.ui.components.ToolChip

@@ -1,5 +1,6 @@
-package com.lensai.app.ui
+package com.lensai.app.ui.navigation
 
+/** The app's five surfaces plus the two text pages that live under Settings. */
 sealed interface Screen {
     data object Home : Screen
     data object Editor : Screen
