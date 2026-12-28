@@ -165,8 +165,13 @@ def main():
                     break
 
     # settings and history, for the visual check of the rest of the app
-    adb("shell", "input", "keyevent", "4")
-    time.sleep(2)
+    # back first closes any open panel, so keep going until the home screen is really there
+    for _ in range(4):
+        nodes = ui_nodes()
+        if find(nodes, "اختر صورة", "Choose a photo") is not None:
+            break
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
     shot("08_home.png")
     gear = find(ui_nodes(), "الإعدادات", "Settings")
     if gear is not None:
