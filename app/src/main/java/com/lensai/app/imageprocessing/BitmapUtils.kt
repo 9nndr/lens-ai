@@ -128,6 +128,19 @@ object BitmapUtils {
         return out
     }
 
+    /**
+     * The decode used for a full-resolution save: bounded on the long side and capped by
+     * pixel count, so a 12 MP camera photo cannot push a 4 GB phone into an out-of-memory kill.
+     */
+    fun decodeForRender(
+        file: File,
+        maxDim: Int = Pipeline.RENDER_MAX,
+        maxPixels: Int = 8_500_000,
+    ): Bitmap? {
+        val decoded = decode(file, maxDim) ?: return null
+        return capPixels(decoded, maxPixels)
+    }
+
     /** Turns an exception into something short enough to show on screen and useful in a report. */
     fun describe(error: Throwable): String {
         val name = error::class.java.simpleName

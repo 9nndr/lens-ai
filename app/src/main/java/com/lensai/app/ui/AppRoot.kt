@@ -121,7 +121,8 @@ fun AppRoot(vm: AppViewModel) {
 
     LaunchedEffect(state.message) {
         if (state.message != null) {
-            delay(3800)
+            // an error stays long enough to read and screenshot
+            delay(if (state.messageIsError) 9000 else 3800)
             vm.clearMessage()
         }
     }

@@ -61,7 +61,7 @@ class PickerPathTest {
                 "the preview must stay bounded, got ${bitmap.width}x${bitmap.height}",
                 max(bitmap.width, bitmap.height) <= Pipeline.PREVIEW_MAX * 2,
             )
-            val render = BitmapUtils.decode(file, Pipeline.RENDER_MAX)
+            val render = BitmapUtils.decodeForRender(file)
             assertNotNull("full-size decode failed", render)
             assertTrue("full-size render must be capped", render!!.width.toLong() * render.height <= 9_000_000)
             file.delete()

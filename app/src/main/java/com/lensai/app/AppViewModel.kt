@@ -626,8 +626,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val quality = if (Prefs.compress(context)) (baseQuality - 15).coerceAtLeast(60) else baseQuality
             val keepAlpha = hasTransparency(s.originalPath ?: sourcePath)
             val result = withContext(Dispatchers.Default) {
-                val decoded = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
-                val full = BitmapUtils.capPixels(decoded)
+                val full = BitmapUtils.decodeForRender(File(sourcePath)) ?: return@withContext null
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val edited = File(ImageStore.editedDir(context), "edited_${System.currentTimeMillis()}.jpg")
                 val stored = ImageStore.saveBitmap(edited, rendered, quality, keepAlpha)
@@ -689,7 +688,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val context = getApplication<Application>()
             val quality = Prefs.exportQuality(context)
             val ok = withContext(Dispatchers.Default) {
-                val full = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext false
+                val full = BitmapUtils.decodeForRender(File(sourcePath)) ?: return@withContext false
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val name = "LensAI_${System.currentTimeMillis()}.jpg"
                 val uri = ImageStore.saveToTree(context, treeUri, rendered, quality, name)
@@ -716,8 +715,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(busy = true, progressRes = R.string.processing) }
             val context = getApplication<Application>()
             val file = withContext(Dispatchers.Default) {
-                val decoded = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
-                val full = BitmapUtils.capPixels(decoded)
+                val full = BitmapUtils.decodeForRender(File(sourcePath)) ?: return@withContext null
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val out = File(context.cacheDir, "share_${System.currentTimeMillis()}.jpg")
                 val ok = ImageStore.saveBitmap(
