@@ -173,16 +173,22 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    // The 17 tools, grouped: light, colour, detail.
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        toolGroups.forEach { group ->
-                            item { GroupLabel(stringResource(group.label)) }
-                            items(group.tools) { tool ->
-                                ToolChip(
-                                    label = stringResource(tool.label),
-                                    selected = state.activeTool == tool,
-                                    onClick = { vm.selectTool(if (state.activeTool == tool) null else tool) },
-                                )
+                    // The 17 tools, grouped: light, colour, detail. Every group label stays
+                    // visible; only the tools inside a group scroll.
+                    toolGroups.forEach { group ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            GroupLabel(stringResource(group.label))
+                            LazyRow(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                items(group.tools) { tool ->
+                                    ToolChip(
+                                        label = stringResource(tool.label),
+                                        selected = state.activeTool == tool,
+                                        onClick = { vm.selectTool(if (state.activeTool == tool) null else tool) },
+                                    )
+                                }
                             }
                         }
                     }
@@ -260,7 +266,7 @@ private fun GroupLabel(text: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 6.dp, end = 2.dp, top = 10.dp),
+        modifier = Modifier.padding(start = 6.dp, end = 8.dp),
     )
 }
 
