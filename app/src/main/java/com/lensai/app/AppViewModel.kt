@@ -611,12 +611,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val context = getApplication<Application>()
             val baseQuality = Prefs.exportQuality(context)
             val quality = if (Prefs.compress(context)) (baseQuality - 15).coerceAtLeast(60) else baseQuality
+            val keepAlpha = hasTransparency(s.originalPath ?: sourcePath)
             val result = withContext(Dispatchers.Default) {
                 val full = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val edited = File(ImageStore.editedDir(context), "edited_${System.currentTimeMillis()}.jpg")
-                val stored = ImageStore.saveBitmap(edited, rendered, quality, false)
-                val uri = if (stored) ImageStore.saveToGallery(context, rendered, quality, false) else null
+                val stored = ImageStore.saveBitmap(edited, rendered, quality, keepAlpha)
+                val uri = if (stored) ImageStore.saveToGallery(context, rendered, quality, keepAlpha) else null
                 val folder = Prefs.saveFolder(context)
                 if (stored && folder.isNotBlank()) {
                     runCatching {
@@ -704,7 +705,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val full = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val out = File(context.cacheDir, "share_${System.currentTimeMillis()}.jpg")
-                val ok = ImageStore.saveBitmap(out, rendered, Prefs.exportQuality(context), false)
+                val ok = ImageStore.saveBitmap(
+                    out,
+                    rendered,
+                    Prefs.exportQuality(context),
+                    hasTransparency(s.originalPath ?: sourcePath),
+                )
                 if (rendered !== full) rendered.recycle()
                 full.recycle()
                 if (ok) out else null
@@ -753,6 +759,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val out = if (s.params.isNeutral()) source
         else withContext(Dispatchers.Default) { Pipeline.render(source, s.params) }
         _state.update { if (it.sourcePreview === source) it.copy(preview = out) else it }
+    }
+
+    private fun hasTransparency(path: String?): Boolean {
+        val name = path?.lowercase() ?: return false
+        return name.endsWith(".png") || name.endsWith(".webp")
     }
 
     private fun snapshotOf(s: AppState) = EditSnapshot(

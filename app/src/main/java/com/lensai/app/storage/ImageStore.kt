@@ -45,7 +45,7 @@ object ImageStore {
     fun saveBitmap(file: File, bitmap: Bitmap, quality: Int, forcePng: Boolean): Boolean =
         runCatching {
             FileOutputStream(file).use { out ->
-                if (forcePng || bitmap.hasAlpha()) {
+                if (forcePng) {
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
                 } else {
                     bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
@@ -60,7 +60,9 @@ object ImageStore {
         quality: Int,
         keepAlpha: Boolean,
     ): Uri? {
-        val png = keepAlpha || bitmap.hasAlpha()
+        // Only a source that really carries transparency is written as PNG; everything else
+        // is JPEG so the export-quality setting actually means something.
+        val png = keepAlpha
         val mime = if (png) "image/png" else "image/jpeg"
         val name = "LensAI_${System.currentTimeMillis()}.${if (png) "png" else "jpg"}"
         val values = ContentValues().apply {

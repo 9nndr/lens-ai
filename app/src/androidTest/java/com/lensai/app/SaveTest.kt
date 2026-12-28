@@ -39,6 +39,8 @@ class SaveTest {
             Thread.sleep(200)
         }
         assertTrue("the saved image is empty", size > 1000)
+        val type = context.contentResolver.getType(saved)
+        assertTrue("an opaque photo must export as JPEG, got $type", type == null || type.contains("jpeg"))
         context.contentResolver.delete(saved, null, null)
     }
 
