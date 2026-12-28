@@ -63,6 +63,12 @@ fun AppRoot(vm: AppViewModel) {
             vm.showMessage(context.getString(R.string.permission_needed), true)
         }
     }
+    // Some OEM pickers (XOS among them) hand back a media uri whose read grant does not
+    // cover the provider that owns it, so the app also asks for the media permission up front.
+    val mediaPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Whatever he answers, the picker still opens: its own grant may be enough.
+        pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             runCatching {
@@ -78,6 +84,16 @@ fun AppRoot(vm: AppViewModel) {
 
     fun launchPicker() {
         pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+
+    fun launchPickerWithAccess() {
+        val permission = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            Manifest.permission.READ_MEDIA_IMAGES
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        val granted = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        if (granted) launchPicker() else mediaPermission.launch(permission)
     }
 
     fun launchCamera() {
@@ -122,7 +138,7 @@ fun AppRoot(vm: AppViewModel) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             Box(Modifier.weight(1f)) {
                 when (state.screen) {
-                    Screen.Home -> HomeScreen(vm, state, onPickImage = { launchPicker() }, onCamera = { launchCamera() })
+                    Screen.Home -> HomeScreen(vm, state, onPickImage = { launchPickerWithAccess() }, onCamera = { launchCamera() })
                     Screen.Editor -> EditorScreen(vm, state)
                     Screen.History -> HistoryScreen(vm, state)
                     Screen.Settings -> SettingsScreen(vm, onChooseFolder = { folderPicker.launch(null) })
