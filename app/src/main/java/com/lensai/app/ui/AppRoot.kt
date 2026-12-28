@@ -31,6 +31,7 @@ import com.lensai.app.BuildConfig
 import com.lensai.app.R
 import com.lensai.app.settings.Prefs
 import com.lensai.app.storage.captureTarget
+import com.lensai.app.ui.navigation.Screen
 import com.lensai.app.ui.components.MessageBar
 import com.lensai.app.ui.screens.EditorScreen
 import com.lensai.app.ui.screens.HistoryScreen
