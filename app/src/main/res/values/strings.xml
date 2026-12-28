@@ -71,7 +71,7 @@
     <string name="ai_failed">The AI edit failed</string>
     <string name="retry">Retry</string>
     <string name="ai_identity_note">The model is instructed to keep the face, skin tone, age, expression, clothes and background unchanged, and to add nothing that was not there. AI cannot guarantee a 100% match.</string>
-    <string name="combined_mode">AI + Snapseed Natural</string>
+    <string name="combined_mode">AI Enhance + Snapseed Natural</string>
     <string name="order_local_then_ai">Preset first, then AI</string>
     <string name="order_ai_then_local">AI first, then preset</string>
     <string name="step_local">Snapseed Natural step</string>

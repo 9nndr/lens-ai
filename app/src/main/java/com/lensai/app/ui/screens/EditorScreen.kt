@@ -3,6 +3,9 @@ package com.lensai.app.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +63,7 @@ import com.lensai.app.ui.components.SurfaceCard
 import com.lensai.app.ui.components.ToolChip
 import com.lensai.app.ui.components.ValueSlider
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditorScreen(vm: AppViewModel, state: AppState) {
     Column(Modifier.fillMaxSize()) {
@@ -149,40 +153,43 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
                 state.aiPanel -> AiPanel(vm, state)
                 state.combinedPanel -> CombinedPanel(vm, state)
                 else -> {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item {
-                            ToolChip(
-                                label = stringResource(R.string.section_presets),
-                                selected = state.presetPanel,
-                                onClick = { vm.togglePresetPanel() },
-                            )
-                        }
-                        item {
-                            ToolChip(
-                                label = stringResource(R.string.ai_enhance),
-                                selected = false,
-                                onClick = { vm.openAiPanel() },
-                            )
-                        }
-                        item {
-                            ToolChip(
-                                label = stringResource(R.string.combined_mode),
-                                selected = false,
-                                onClick = { vm.openCombinedPanel() },
-                            )
-                        }
+                    // Mode chips wrap instead of scrolling, so none of them is ever cut off.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ToolChip(
+                            label = stringResource(R.string.section_presets),
+                            selected = state.presetPanel,
+                            onClick = { vm.togglePresetPanel() },
+                        )
+                        ToolChip(
+                            label = stringResource(R.string.ai_enhance),
+                            selected = false,
+                            onClick = { vm.openAiPanel() },
+                        )
+                        ToolChip(
+                            label = stringResource(R.string.combined_mode),
+                            selected = false,
+                            onClick = { vm.openCombinedPanel() },
+                        )
                     }
                     Spacer(Modifier.height(6.dp))
-                    // The 17 tools, grouped: light, colour, detail. Every group label stays
-                    // visible; only the tools inside a group scroll.
-                    toolGroups.forEach { group ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The 17 tools, grouped by what they do. Chips wrap onto as many lines as
+                    // they need, so a label is never cut at an edge; the panel scrolls down.
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 176.dp)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        toolGroups.forEach { group ->
                             GroupLabel(stringResource(group.label))
-                            LazyRow(
-                                modifier = Modifier.weight(1f),
+                            FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                items(group.tools) { tool ->
+                                group.tools.forEach { tool ->
                                     ToolChip(
                                         label = stringResource(tool.label),
                                         selected = state.activeTool == tool,
@@ -190,9 +197,10 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
                                     )
                                 }
                             }
+                            Spacer(Modifier.height(10.dp))
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(2.dp))
                     if (state.presetPanel) {
                         PresetPanel(vm, state)
                     } else {
@@ -266,7 +274,7 @@ private fun GroupLabel(text: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 6.dp, end = 8.dp),
+        modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
     )
 }
 
