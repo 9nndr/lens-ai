@@ -61,8 +61,8 @@
     <string name="openai_key_hint">sk-…</string>
     <string name="openai_key_saved">المفتاح محفوظ على هذا الجهاز ومشفّر</string>
     <string name="openai_key_clear">حذف المفتاح</string>
-    <string name="ai_mode_direct">OpenAI مباشرة (المفتاح على الجهاز)</string>
-    <string name="ai_mode_worker">Cloudflare Worker الخاص بي</string>
+    <string name="ai_mode_direct">OpenAI مباشرة</string>
+    <string name="ai_mode_worker">Cloudflare Worker</string>
     <string name="worker_url">رابط الـWorker</string>
     <string name="worker_url_hint">https://lens-ai.example.workers.dev</string>
     <string name="instruction_hint">اكتب وصف التعديل بالعربية أو الإنجليزية</string>
