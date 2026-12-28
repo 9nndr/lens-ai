@@ -22,12 +22,23 @@ class SaveTest {
 
     @Test
     fun exportingWritesAReadableGalleryFile() {
-        val bitmap = Bitmap.createBitmap(160, 120, Bitmap.Config.ARGB_8888)
-        bitmap.eraseColor(Color.rgb(120, 90, 200))
+        // a real gradient, so the encoded file cannot be a few hundred bytes of flat colour
+        val width = 240
+        val height = 180
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val pixels = IntArray(width * height) { i ->
+            Color.rgb(i % 255, (i / width) % 255, (i * 7) % 255)
+        }
+        bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
         val uri = ImageStore.saveToGallery(context, bitmap, 95, false)
         assertNotNull("the gallery insert returned no uri", uri)
-        val bytes = context.contentResolver.openInputStream(uri!!)!!.use { it.readBytes() }
-        assertTrue("the saved image is empty", bytes.size > 512)
+        var size = 0
+        for (attempt in 0 until 10) {
+            size = context.contentResolver.openInputStream(uri!!)?.use { it.readBytes().size } ?: 0
+            if (size > 0) break
+            Thread.sleep(200)
+        }
+        assertTrue("the saved image is empty", size > 1000)
         context.contentResolver.delete(uri, null, null)
     }
 
