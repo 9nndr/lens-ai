@@ -111,6 +111,10 @@ def main():
     if size_node is None:
         fatal("the sample photo never reached the editor")
 
+    opened_failed = find(nodes, "تعذّر فتح هذه الصورة", "Could not open this photo")
+    if opened_failed is not None:
+        fatal("the app reported it could not open the photo: " + opened_failed["text"])
+
     presets = find(nodes, "Presets", "وصفات جاهزة")
     if presets is None:
         fatal("the presets chip is missing in the editor")

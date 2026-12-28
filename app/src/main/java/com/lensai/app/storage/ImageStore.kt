@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
+import com.lensai.app.imageprocessing.BitmapUtils
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -24,16 +25,42 @@ object ImageStore {
     fun editedDir(context: Context): File =
         File(context.filesDir, "edited").apply { mkdirs() }
 
-    /** Copies the picked photo into app storage so the edit survives the picker's cache. */
-    fun importImage(context: Context, uri: Uri): File? {
-        val name = "img_${UUID.randomUUID()}.${extensionOf(context, uri)}"
-        val target = File(originalsDir(context), name)
-        return runCatching {
+    /**
+     * Copies the picked photo into app storage so the edit survives the picker's cache.
+     *
+     * A picker hands back a content:// uri with a one-off read grant, and some providers are
+     * picky about how they are opened, so this tries the normal stream first and falls back to
+     * a file descriptor. The copy is the only time the provider is touched; everything after
+     * that works on our own file. The reason for a failure is returned, never swallowed.
+     */
+    fun importImage(context: Context, uri: Uri): File? = importImageResult(context, uri).file
+
+    data class ImportResult(val file: File? = null, val error: String? = null)
+
+    fun importImageResult(context: Context, uri: Uri): ImportResult {
+        val target = File(originalsDir(context), "img_${UUID.randomUUID()}.${extensionOf(context, uri)}")
+        val streamError = runCatching {
             context.contentResolver.openInputStream(uri)?.use { input: InputStream ->
                 target.outputStream().use { output -> input.copyTo(output) }
-            }
-            target.takeIf { it.length() > 0 }
-        }.getOrNull()
+            } ?: throw IllegalStateException("the provider returned no stream for $uri")
+        }.exceptionOrNull()
+        if (streamError == null && target.length() > 0) return ImportResult(target)
+
+        val firstError = streamError?.let { BitmapUtils.describe(it) }
+        target.delete()
+        val fdError = runCatching {
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                java.io.FileInputStream(pfd.fileDescriptor).use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
+            } ?: throw IllegalStateException("the provider returned no file descriptor for $uri")
+        }.exceptionOrNull()
+        if (fdError == null && target.length() > 0) return ImportResult(target)
+
+        val detail = listOfNotNull(firstError, fdError?.let { BitmapUtils.describe(it) })
+            .joinToString(" / ")
+            .ifBlank { "the copy came back empty" }
+        return ImportResult(null, detail)
     }
 
     fun copyInto(context: Context, file: File, dir: File, extension: String): File {

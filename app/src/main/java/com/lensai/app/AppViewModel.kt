@@ -144,60 +144,73 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ opening images
 
+    private data class Loaded(val file: File? = null, val bitmap: Bitmap? = null, val error: String? = null)
+
     fun openImage(uri: Uri) {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, progressRes = R.string.loading) }
             val context = getApplication<Application>()
-            val loaded = withContext(Dispatchers.IO) {
-                val file = ImageStore.importImage(context, uri) ?: return@withContext null
-                val bitmap = BitmapUtils.decode(context, uri, Pipeline.PREVIEW_MAX)
-                    ?: return@withContext null
-                file to bitmap
-            }
-            if (loaded == null) {
+            val loaded = withContext(Dispatchers.IO) { loadFromUri(context, uri) }
+            if (loaded.bitmap == null || loaded.file == null) {
+                val reason = loaded.error ?: "unknown"
+                android.util.Log.e("LensAI", "opening the picked photo failed: $reason")
                 _state.update {
                     it.copy(
                         busy = false, progressRes = null,
-                        message = context.getString(R.string.image_load_failed), messageIsError = true,
+                        message = context.getString(R.string.image_load_failed_detail, reason),
+                        messageIsError = true,
                     )
                 }
                 return@launch
             }
-            onImageLoaded(loaded.first, loaded.second)
+            onImageLoaded(loaded.file, loaded.bitmap)
         }
     }
 
     /**
-     * Debug-only entry point used by the emulator run: opens a photo bundled in the debug
-     * assets, so the UI can be driven without the system photo picker.
+     * One provider read, then every decode works on the app's own copy. A picker uri is only
+     * guaranteed to be readable once, and some providers refuse a second open.
+     */
+    private fun loadFromUri(context: android.content.Context, uri: Uri): Loaded {
+        val imported = ImageStore.importImageResult(context, uri)
+        val file = imported.file
+            ?: return Loaded(error = "import failed: ${imported.error ?: "unknown"}")
+        val decoded = BitmapUtils.decodeFile(file, Pipeline.PREVIEW_MAX)
+        if (decoded.bitmap == null) {
+            return Loaded(file = file, error = "decode failed: ${decoded.error ?: "unknown"}")
+        }
+        return Loaded(file = file, bitmap = decoded.bitmap)
+    }
+
+    /**
+     * Debug-only entry point used by the emulator run: copies a photo bundled in the debug
+     * assets to a file, wraps it in a content uri and opens it through [openImage], so the
+     * harness exercises exactly the same import and decode path a gallery pick takes.
      */
     fun openSampleFromAssets(name: String = "sample.jpg") {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, progressRes = R.string.loading) }
             val context = getApplication<Application>()
-            val loaded = withContext(Dispatchers.IO) {
+            val uri = withContext(Dispatchers.IO) {
                 runCatching {
-                    val bitmap = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
-                        ?: return@runCatching null
-                    val file = File(
-                        ImageStore.originalsDir(context),
-                        "sample_${System.currentTimeMillis()}.jpg",
-                    )
-                    if (!ImageStore.saveBitmap(file, bitmap, 95, false)) return@runCatching null
-                    val preview = BitmapUtils.scaleToMax(bitmap, Pipeline.PREVIEW_MAX)
-                    file to preview
+                    val file = File(context.cacheDir, "sample_$name")
+                    context.assets.open(name).use { input ->
+                        file.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    ImageStore.fileUri(context, file)
                 }.getOrNull()
             }
-            if (loaded == null) {
+            if (uri == null) {
                 _state.update {
                     it.copy(
                         busy = false, progressRes = null,
-                        message = context.getString(R.string.image_load_failed), messageIsError = true,
+                        message = context.getString(R.string.image_load_failed_detail, "the sample asset is missing"),
+                        messageIsError = true,
                     )
                 }
                 return@launch
             }
-            onImageLoaded(loaded.first, loaded.second)
+            openImage(uri)
         }
     }
 
@@ -613,7 +626,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val quality = if (Prefs.compress(context)) (baseQuality - 15).coerceAtLeast(60) else baseQuality
             val keepAlpha = hasTransparency(s.originalPath ?: sourcePath)
             val result = withContext(Dispatchers.Default) {
-                val full = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
+                val decoded = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
+                val full = BitmapUtils.capPixels(decoded)
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val edited = File(ImageStore.editedDir(context), "edited_${System.currentTimeMillis()}.jpg")
                 val stored = ImageStore.saveBitmap(edited, rendered, quality, keepAlpha)
@@ -702,7 +716,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(busy = true, progressRes = R.string.processing) }
             val context = getApplication<Application>()
             val file = withContext(Dispatchers.Default) {
-                val full = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
+                val decoded = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
+                val full = BitmapUtils.capPixels(decoded)
                 val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
                 val out = File(context.cacheDir, "share_${System.currentTimeMillis()}.jpg")
                 val ok = ImageStore.saveBitmap(
