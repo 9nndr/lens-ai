@@ -678,6 +678,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Renders the current edit at full resolution and hands it to the system share sheet. */
+    fun shareCurrent() {
+        val s = _state.value
+        val sourcePath = s.sourcePath ?: return
+        if (s.busy) return
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, progressRes = R.string.processing) }
+            val context = getApplication<Application>()
+            val file = withContext(Dispatchers.Default) {
+                val full = BitmapUtils.decode(File(sourcePath), Pipeline.RENDER_MAX) ?: return@withContext null
+                val rendered = if (s.params.isNeutral()) full else Pipeline.render(full, s.params)
+                val out = File(context.cacheDir, "share_${System.currentTimeMillis()}.jpg")
+                val ok = ImageStore.saveBitmap(out, rendered, Prefs.exportQuality(context), false)
+                if (rendered !== full) rendered.recycle()
+                full.recycle()
+                if (ok) out else null
+            }
+            _state.update { it.copy(busy = false, progressRes = null) }
+            if (file == null) {
+                _state.update {
+                    it.copy(message = context.getString(R.string.share_failed), messageIsError = true)
+                }
+                return@launch
+            }
+            runCatching { ImageStore.share(context, ImageStore.fileUri(context, file)) }
+        }
+    }
+
     fun shareLast() {
         val uri = _state.value.lastSavedUri ?: return
         runCatching { ImageStore.share(getApplication(), Uri.parse(uri)) }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Redo
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.Button
@@ -94,6 +95,9 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
                     contentDescription = stringResource(R.string.compare),
                     tint = if (state.showOriginal) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
                 )
+            }
+            IconButton(onClick = { vm.shareCurrent() }) {
+                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.share), tint = MaterialTheme.colorScheme.onBackground)
             }
             IconButton(onClick = { vm.save() }) {
                 Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.save), tint = MaterialTheme.colorScheme.primary)
