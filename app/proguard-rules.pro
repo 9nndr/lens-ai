@@ -1,0 +1,4 @@
+-keep class org.opencv.** { *; }
+-keep class com.google.mlkit.** { *; }
+-dontwarn org.opencv.**
+-keepclassmembers class * extends androidx.room.RoomDatabase { <init>(); }

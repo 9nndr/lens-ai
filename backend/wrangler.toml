@@ -1,0 +1,13 @@
+name = "lens-ai-backend"
+main = "src/worker.ts"
+compatibility_date = "2024-12-01"
+
+# The key is never written here. Set it once with:
+#   wrangler secret put OPENAI_API_KEY
+# Optional shared token the app must send:
+#   wrangler secret put APP_TOKEN
+
+# Optional KV namespace for a per-IP rate limit that survives isolate restarts:
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "<your-kv-namespace-id>"
