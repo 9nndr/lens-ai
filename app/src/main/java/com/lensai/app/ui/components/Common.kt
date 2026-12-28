@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Image
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 
@@ -166,6 +167,7 @@ fun BeforeAfter(
         }
         val originalImage: ImageBitmap = remember(original) { original.asImageBitmap() }
         val editedImage: ImageBitmap = remember(edited) { edited.asImageBitmap() }
+        val dividerPx = with(LocalDensity.current) { (width * split).toPx() }
         Box(
             modifier = Modifier
                 .size(width, height)
@@ -194,7 +196,7 @@ fun BeforeAfter(
             )
             Box(
                 modifier = Modifier
-                    .offset { IntOffset((size.width * split).roundToInt() - 1, 0) }
+                    .offset { IntOffset(dividerPx.roundToInt() - 1, 0) }
                     .width(2.dp)
                     .fillMaxHeight()
                     .background(Color(0xCCFFFFFF)),

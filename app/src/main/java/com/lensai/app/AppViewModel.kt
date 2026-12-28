@@ -480,9 +480,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!s.combinedLocal && !s.combinedAi) return
         viewModelScope.launch {
             _state.update { it.copy(aiBusy = true, aiError = null, progressRes = R.string.local_step_progress) }
-            val natural = Presets.snapseedNatural
+            val natural = Presets.byId("snapseed_natural")!!
             if (s.combinedOrderLocalFirst) {
-                var working = if (s.combinedLocal) withContext(Dispatchers.Default) { Pipeline.render(source, natural) } else source
+                var working = if (s.combinedLocal) withContext(Dispatchers.Default) { Pipeline.render(source, natural.params) } else source
                 if (s.combinedAi) {
                     _state.update { it.copy(progressRes = R.string.ai_step_progress) }
                     when (val result = aiClient.edit(working, s.aiInstruction)) {

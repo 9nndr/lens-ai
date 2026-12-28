@@ -151,7 +151,7 @@ object Pipeline {
 
     private fun applyTone(rgb: Mat, p: Params) {
         val lut = lutMat(toneCurve(p))
-        withL(rgb) { l -> Imgproc.LUT(l, lut, l) }
+        withL(rgb) { l -> Core.LUT(l, lut, l) }
         lut.release()
     }
 
@@ -216,7 +216,7 @@ object Pipeline {
         Imgproc.cvtColor(rgb, hsv, Imgproc.COLOR_RGB2HSV)
         val channels = ArrayList<Mat>(3)
         Core.split(hsv, channels)
-        Imgproc.LUT(channels[1], lut, channels[1])
+        Core.LUT(channels[1], lut, channels[1])
         Core.merge(channels, hsv)
         Imgproc.cvtColor(hsv, rgb, Imgproc.COLOR_HSV2RGB)
         lut.release(); hsv.release()
@@ -262,10 +262,10 @@ object Pipeline {
 
     private fun applyFace(rgb: Mat, p: Params) {
         val mask = Mat.zeros(rgb.rows(), rgb.cols(), CvType.CV_8UC1)
-        val center = Point(p.faceCx * rgb.cols(), p.faceCy * rgb.rows())
+        val center = Point((p.faceCx * rgb.cols()).toDouble(), (p.faceCy * rgb.rows()).toDouble())
         val axes = Size(
-            (p.faceRx * rgb.cols()).coerceAtLeast(8.0),
-            (p.faceRy * rgb.rows()).coerceAtLeast(8.0),
+            (p.faceRx * rgb.cols()).toDouble().coerceAtLeast(8.0),
+            (p.faceRy * rgb.rows()).toDouble().coerceAtLeast(8.0),
         )
         Imgproc.ellipse(mask, center, axes, 0.0, 0.0, 360.0, Scalar(255.0), -1)
         val kernel = (max(rgb.cols(), rgb.rows()) * (0.04 + p.faceFeather * 0.20)).toInt().coerceAtLeast(3)
@@ -275,7 +275,7 @@ object Pipeline {
         withL(rgb) { l ->
             val adjusted = l.clone()
             val lut = lutMat(toneCurve(Params(brightness = p.faceBrightness, contrast = p.faceContrast)))
-            Imgproc.LUT(adjusted, lut, adjusted)
+            Core.LUT(adjusted, lut, adjusted)
             lut.release()
             unsharp(adjusted, 1.2, p.faceSharpen / 100.0 * 1.5)
             val sigma = max(2.0, min(rgb.cols(), rgb.rows()) / 120.0)
