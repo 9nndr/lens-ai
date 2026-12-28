@@ -246,7 +246,11 @@ object Pipeline {
 
     private fun applyNoise(rgb: Mat, value: Float) {
         if (value <= 0f) return
-        Imgproc.bilateralFilter(rgb, rgb, 5, 20.0 + value * 1.5, 5.0)
+        // bilateralFilter refuses to work in place, so it goes through a temp buffer.
+        val filtered = Mat()
+        Imgproc.bilateralFilter(rgb, filtered, 5, 20.0 + value * 1.5, 5.0)
+        filtered.copyTo(rgb)
+        filtered.release()
     }
 
     private fun applyStructure(rgb: Mat, value: Float) {
@@ -337,27 +341,29 @@ object Pipeline {
 
     private fun blendGray(base: Mat, top: Mat, mask: Mat) {
         val m = Mat(); mask.convertTo(m, CvType.CV_32F, 1.0 / 255.0)
-        val inv = Mat(); Core.subtract(Mat.ones(m.size(), CvType.CV_32F), m, inv)
+        val ones = Mat.ones(m.size(), m.type())
+        val inv = Mat(); Core.subtract(ones, m, inv)
         val b = Mat(); base.convertTo(b, CvType.CV_32F)
         val t = Mat(); top.convertTo(t, CvType.CV_32F)
         Core.multiply(b, inv, b)
         Core.multiply(t, m, t)
         Core.add(b, t, b)
         b.convertTo(base, base.type())
-        listOf(m, inv, b, t).forEach { it.release() }
+        listOf(ones, m, inv, b, t).forEach { it.release() }
     }
 
     private fun blendColor(base: Mat, top: Mat, mask: Mat) {
         val mask3 = Mat()
         Imgproc.cvtColor(mask, mask3, Imgproc.COLOR_GRAY2RGB)
         val m = Mat(); mask3.convertTo(m, CvType.CV_32F, 1.0 / 255.0)
-        val inv = Mat(); Core.subtract(Mat.ones(m.size(), CvType.CV_32F), m, inv)
+        val ones = Mat.ones(m.size(), m.type())
+        val inv = Mat(); Core.subtract(ones, m, inv)
         val b = Mat(); base.convertTo(b, CvType.CV_32F)
         val t = Mat(); top.convertTo(t, CvType.CV_32F)
         Core.multiply(b, inv, b)
         Core.multiply(t, m, t)
         Core.add(b, t, b)
         b.convertTo(base, base.type())
-        listOf(mask3, m, inv, b, t).forEach { it.release() }
+        listOf(ones, mask3, m, inv, b, t).forEach { it.release() }
     }
 }
