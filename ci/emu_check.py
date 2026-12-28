@@ -75,6 +75,17 @@ def find(nodes, *needles):
     return None
 
 
+def find_exact(nodes, *labels):
+    """A chip whose text is exactly one of these, so "AI Enhance + Snapseed Natural" is never
+    mistaken for the "Snapseed Natural" preset."""
+    for label in labels:
+        for n in nodes:
+            text = (n["text"] or "").strip()
+            if text == label and n.get("w", 0) > 10 and n.get("h", 0) > 10:
+                return n
+    return None
+
+
 def tap(node, label):
     print("tap", label, "at", node["x"], node["y"])
     adb("shell", "input", "tap", str(node["x"]), str(node["y"]))
@@ -122,7 +133,7 @@ def main():
     tap(presets, "presets chip")
     shot("02_presets.png")
 
-    snapseed = find(ui_nodes(), "Snapseed Natural", "سنابسيد الطبيعي")
+    snapseed = find_exact(ui_nodes(), "Snapseed Natural") or find_exact(ui_nodes(), "سنابسيد الطبيعي")
     if snapseed is None:
         fatal("the Snapseed Natural preset is missing")
         finish()
