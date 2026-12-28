@@ -127,3 +127,27 @@ enum class Tool(
     GAMMA(R.string.tool_gamma),
     VIGNETTE(R.string.tool_vignette),
 }
+
+/** The 17 tools, grouped by what they do, for the editor's tool bar. */
+data class ToolGroup(@StringRes val label: Int, val tools: List<Tool>)
+
+val toolGroups: List<ToolGroup> = listOf(
+    ToolGroup(
+        R.string.group_light,
+        listOf(
+            Tool.BRIGHTNESS, Tool.EXPOSURE, Tool.CONTRAST, Tool.HIGHLIGHTS,
+            Tool.SHADOWS, Tool.GAMMA, Tool.CURVES,
+        ),
+    ),
+    ToolGroup(
+        R.string.group_color,
+        listOf(
+            Tool.SATURATION, Tool.WARMTH, Tool.TINT, Tool.WHITE_BALANCE,
+            Tool.COLOR_CORRECTION, Tool.AMBIANCE,
+        ),
+    ),
+    ToolGroup(
+        R.string.group_detail,
+        listOf(Tool.STRUCTURE, Tool.SHARPENING, Tool.NOISE_REDUCTION, Tool.VIGNETTE),
+    ),
+)

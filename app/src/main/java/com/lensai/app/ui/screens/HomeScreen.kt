@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Settings
@@ -34,8 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lensai.app.AppState
@@ -43,12 +44,15 @@ import com.lensai.app.AppViewModel
 import com.lensai.app.R
 import com.lensai.app.presets.Preset
 import com.lensai.app.presets.Presets
-import com.lensai.app.presets.Tool
-import com.lensai.app.ui.navigation.Screen
+import com.lensai.app.ui.Screen
 import com.lensai.app.ui.components.SectionHeader
 import com.lensai.app.ui.components.SurfaceCard
 import java.io.File
 
+/**
+ * Home is about getting into a photo: pick or shoot, then a preset, then what he made before.
+ * The seventeen tools live in the editor, where they are used.
+ */
 @Composable
 fun HomeScreen(
     vm: AppViewModel,
@@ -64,18 +68,11 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(11.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = null,
-                    modifier = Modifier.size(38.dp),
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = null,
+                modifier = Modifier.size(38.dp),
+            )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -90,10 +87,18 @@ fun HomeScreen(
                 )
             }
             IconButton(onClick = { vm.go(Screen.History) }) {
-                Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.open_history), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    Icons.Rounded.History,
+                    contentDescription = stringResource(R.string.open_history),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             IconButton(onClick = { vm.go(Screen.Settings) }) {
-                Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    Icons.Rounded.Settings,
+                    contentDescription = stringResource(R.string.settings),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
@@ -121,12 +126,11 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = stringResource(R.string.editor_hint),
+                        text = stringResource(R.string.home_pick_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -137,7 +141,11 @@ fun HomeScreen(
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.CameraAlt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.take_photo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        stringResource(R.string.take_photo),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
             SurfaceCard(
@@ -150,38 +158,28 @@ fun HomeScreen(
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.ai_enhance), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        stringResource(R.string.ai_enhance),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                    )
                 }
             }
         }
 
         Spacer(Modifier.height(18.dp))
         SectionHeader(stringResource(R.string.presets_title))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(Presets.all) { preset ->
-                PresetCard(preset = preset) { vm.applyPresetFromHome(preset) }
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
-        SectionHeader(stringResource(R.string.tools_title))
+        // A grid, not a strip: every preset is fully visible, nothing is cut off at an edge.
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tool.entries.chunked(3).forEach { row ->
+            Presets.all.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { tool ->
-                        SurfaceCard(
+                    row.forEach { preset ->
+                        PresetTile(
+                            preset = preset,
                             modifier = Modifier.weight(1f),
-                            onClick = { vm.openToolFromHome(tool) },
-                        ) {
-                            Text(
-                                text = stringResource(tool.label),
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
-                                minLines = 2,
-                            )
-                        }
+                            onClick = { vm.applyPresetFromHome(preset) },
+                        )
                     }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -222,13 +220,13 @@ fun HomeScreen(
 }
 
 @Composable
-private fun PresetCard(preset: Preset, onClick: () -> Unit) {
-    SurfaceCard(modifier = Modifier.width(132.dp), onClick = onClick) {
-        Column(Modifier.padding(14.dp)) {
+private fun PresetTile(preset: Preset, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    SurfaceCard(modifier = modifier, onClick = onClick) {
+        Column(Modifier.padding(12.dp)) {
             Box(
                 modifier = Modifier
-                    .size(26.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .size(24.dp)
+                    .clip(RoundedCornerShape(7.dp))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -236,16 +234,18 @@ private fun PresetCard(preset: Preset, onClick: () -> Unit) {
                     Icons.Rounded.AutoAwesome,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(14.dp),
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(preset.nameRes),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

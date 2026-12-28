@@ -142,4 +142,8 @@
     <string name="ai_error_bad_image">الصورة العائدة غير قابلة للقراءة.</string>
     <string name="ai_error_network">مشكلة في الشبكة: %1$s</string>
     <string name="image_load_failed_detail">تعذّر فتح هذه الصورة: %1$s</string>
+    <string name="group_light">الضوء</string>
+    <string name="group_color">اللون</string>
+    <string name="group_detail">التفاصيل</string>
+    <string name="home_pick_hint">افتح صورة لتبدأ التعديل</string>
 </resources>

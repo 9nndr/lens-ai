@@ -53,6 +53,7 @@ import com.lensai.app.AppViewModel
 import com.lensai.app.R
 import com.lensai.app.presets.Presets
 import com.lensai.app.presets.Tool
+import com.lensai.app.presets.toolGroups
 import com.lensai.app.ui.components.BeforeAfter
 import com.lensai.app.ui.components.BusyOverlay
 import com.lensai.app.ui.components.SurfaceCard
@@ -152,7 +153,7 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
                         item {
                             ToolChip(
                                 label = stringResource(R.string.section_presets),
-                                selected = false,
+                                selected = state.presetPanel,
                                 onClick = { vm.togglePresetPanel() },
                             )
                         }
@@ -170,12 +171,19 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
                                 onClick = { vm.openCombinedPanel() },
                             )
                         }
-                        items(Tool.entries.toList()) { tool ->
-                            ToolChip(
-                                label = stringResource(tool.label),
-                                selected = state.activeTool == tool,
-                                onClick = { vm.selectTool(if (state.activeTool == tool) null else tool) },
-                            )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    // The 17 tools, grouped: light, colour, detail.
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        toolGroups.forEach { group ->
+                            item { GroupLabel(stringResource(group.label)) }
+                            items(group.tools) { tool ->
+                                ToolChip(
+                                    label = stringResource(tool.label),
+                                    selected = state.activeTool == tool,
+                                    onClick = { vm.selectTool(if (state.activeTool == tool) null else tool) },
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -243,6 +251,17 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
             }
         }
     }
+}
+
+@Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(start = 6.dp, end = 2.dp, top = 10.dp),
+    )
 }
 
 @Composable

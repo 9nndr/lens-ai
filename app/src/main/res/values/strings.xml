@@ -142,4 +142,8 @@
     <string name="ai_error_bad_image">The returned image could not be read.</string>
     <string name="ai_error_network">Network problem: %1$s</string>
     <string name="image_load_failed_detail">Could not open this photo: %1$s</string>
+    <string name="group_light">Light</string>
+    <string name="group_color">Colour</string>
+    <string name="group_detail">Detail</string>
+    <string name="home_pick_hint">Open a photo to start editing</string>
 </resources>
