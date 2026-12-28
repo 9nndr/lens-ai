@@ -298,37 +298,30 @@ private fun EditorToolArea(vm: AppViewModel, state: AppState) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PresetPanel(vm: AppViewModel, state: AppState) {
     val customName = stringResource(R.string.custom_preset_default, state.history.size + 1)
     Column(Modifier.fillMaxWidth()) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(Presets.all) { preset ->
-                SurfaceCard(
-                    modifier = Modifier.width(126.dp),
+        // Preset names wrap like the tool chips do: no card is ever cut at an edge.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Presets.all.forEach { preset ->
+                ToolChip(
+                    label = stringResource(preset.nameRes),
+                    selected = state.presetId == preset.id,
                     onClick = { vm.applyPreset(preset) },
-                ) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(
-                            text = stringResource(preset.nameRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                        )
-                        if (preset.id == "snapseed_natural") {
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.preset_locked),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                            )
-                        }
-                    }
-                }
+                )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.preset_locked),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.saveCustomPreset(customName) }) {
                 Text(stringResource(R.string.save_custom_preset))
