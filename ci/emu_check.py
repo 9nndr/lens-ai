@@ -143,10 +143,12 @@ def main():
         fatal("the save button is missing")
         finish()
     tap(save, "save")
-    time.sleep(5)
+    time.sleep(2)
     shot("06_saved.png")
+    time.sleep(4)
+    shot("07_after_save.png")
 
-    listing = adb("shell", "ls", "/sdcard/Pictures/Lens AI")
+    listing = adb("shell", "ls -1 '/sdcard/Pictures/Lens AI'")
     results["steps"]["gallery_files"] = listing.strip().splitlines()
     if not listing.strip() or "No such file" in listing:
         fatal("nothing was written to the gallery")
