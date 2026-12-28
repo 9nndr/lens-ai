@@ -71,7 +71,7 @@
     <string name="ai_failed">فشل تعديل الذكاء الاصطناعي</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="ai_identity_note">التعليمات للنموذج تحفظ الوجه ولون البشرة والعمر والتعبير والملابس والخلفية كما هي، وتمنع إضافة تفاصيل غير موجودة. الذكاء الاصطناعي لا يضمن تطابق الملامح 100%.</string>
-    <string name="combined_mode">ذكاء اصطناعي + Snapseed Natural</string>
+    <string name="combined_mode">AI + Snapseed</string>
     <string name="order_local_then_ai">الوصفة أولاً ثم الذكاء الاصطناعي</string>
     <string name="order_ai_then_local">الذكاء الاصطناعي أولاً ثم الوصفة</string>
     <string name="step_local">خطوة سنابسيد الطبيعي</string>
@@ -86,7 +86,7 @@
     <string name="face_feather">نعومة الحواف</string>
     <string name="selective_title">تحديد انتقائي على الوجه</string>
     <string name="preset_applied">تم تطبيق الوصفة</string>
-    <string name="preset_locked">وصفة مدمجة ومقفلة. عدّل نسخة منها بدلاً من الأصل.</string>
+    <string name="preset_locked">مدمجة ومقفلة — عدّل نسخة.</string>
     <string name="save_custom_preset">حفظ نسخة مخصصة</string>
     <string name="custom_preset_name">اسم النسخة</string>
     <string name="history_reopen">فتح</string>

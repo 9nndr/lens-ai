@@ -164,6 +164,29 @@ def main():
                     print(line)
                     break
 
+    # settings and history, for the visual check of the rest of the app
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(2)
+    shot("08_home.png")
+    gear = find(ui_nodes(), "الإعدادات", "Settings")
+    if gear is not None:
+        tap(gear, "settings")
+        time.sleep(2)
+        shot("09_settings.png")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+    else:
+        results["warnings"].append("settings button not found on home")
+    history = find(ui_nodes(), "السجل", "History")
+    if history is not None:
+        tap(history, "history")
+        time.sleep(2)
+        shot("10_history.png")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
+    else:
+        results["warnings"].append("history button not found on home")
+
     print("steps:", results["steps"])
     if results["fatal"]:
         sys.exit(1)
