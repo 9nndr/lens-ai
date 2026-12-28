@@ -303,8 +303,8 @@ object Pipeline {
                 // skin colour: a small shift on the a/b axes, applied only inside the mask
                 val warmA = channels[1].clone()
                 val warmB = channels[2].clone()
-                Core.add(warmA, Scalar(p.faceWarmth * 0.12), warmA)
-                Core.add(warmB, Scalar(p.faceWarmth * 0.10), warmB)
+                Core.add(warmA, Scalar((p.faceWarmth * 0.12).toDouble()), warmA)
+                Core.add(warmB, Scalar((p.faceWarmth * 0.10).toDouble()), warmB)
                 blendGray(channels[1], warmA, mask)
                 blendGray(channels[2], warmB, mask)
                 warmA.release()
