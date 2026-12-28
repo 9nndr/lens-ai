@@ -30,27 +30,27 @@ class SaveTest {
             Color.rgb(i % 255, (i / width) % 255, (i * 7) % 255)
         }
         bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
-        val uri = ImageStore.saveToGallery(context, bitmap, 95, false)
-        assertNotNull("the gallery insert returned no uri", uri)
+        val saved = ImageStore.saveToGallery(context, bitmap, 95, false)
+            ?: throw AssertionError("the gallery insert returned no uri")
         var size = 0
         for (attempt in 0 until 10) {
-            size = context.contentResolver.openInputStream(uri!!)?.use { it.readBytes().size } ?: 0
+            size = context.contentResolver.openInputStream(saved)?.use { it.readBytes().size } ?: 0
             if (size > 0) break
             Thread.sleep(200)
         }
         assertTrue("the saved image is empty", size > 1000)
-        context.contentResolver.delete(uri, null, null)
+        context.contentResolver.delete(saved, null, null)
     }
 
     @Test
     fun aPngWithTransparencyStaysAPng() {
         val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(Color.TRANSPARENT)
-        val uri = ImageStore.saveToGallery(context, bitmap, 95, true)
-        assertNotNull(uri)
-        val type = context.contentResolver.getType(uri!!)
+        val saved = ImageStore.saveToGallery(context, bitmap, 95, true)
+            ?: throw AssertionError("the gallery insert returned no uri")
+        val type = context.contentResolver.getType(saved)
         assertTrue("expected an image/png, got $type", type == null || type.contains("png"))
-        context.contentResolver.delete(uri, null, null)
+        context.contentResolver.delete(saved, null, null)
     }
 
     @Test
