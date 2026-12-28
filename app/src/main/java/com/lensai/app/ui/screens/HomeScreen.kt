@@ -44,7 +44,7 @@ import com.lensai.app.AppViewModel
 import com.lensai.app.R
 import com.lensai.app.presets.Preset
 import com.lensai.app.presets.Presets
-import com.lensai.app.ui.Screen
+import com.lensai.app.ui.navigation.Screen
 import com.lensai.app.ui.components.SectionHeader
 import com.lensai.app.ui.components.SurfaceCard
 import java.io.File
