@@ -176,9 +176,10 @@ fun HomeScreen(
                             Text(
                                 text = stringResource(tool.label),
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
+                                maxLines = 2,
+                                minLines = 2,
                             )
                         }
                     }
