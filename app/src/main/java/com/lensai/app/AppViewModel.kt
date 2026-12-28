@@ -2,6 +2,7 @@ package com.lensai.app
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -162,31 +163,68 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 return@launch
             }
-            val (file, bitmap) = loaded
-            undoStack.clear(); redoStack.clear(); pendingEditSnapshot = null
-            _state.update {
-                it.copy(
-                    screen = Screen.Editor,
-                    originalPath = file.absolutePath,
-                    sourcePath = file.absolutePath,
-                    originalPreview = bitmap,
-                    sourcePreview = bitmap,
-                    preview = bitmap,
-                    params = Params(),
-                    presetId = null,
-                    presetName = null,
-                    editType = "local",
-                    activeTool = null,
-                    busy = false, progressRes = null,
-                    canUndo = false, canRedo = false,
-                    showOriginal = false,
-                    imageWidth = bitmap.width, imageHeight = bitmap.height,
-                    lastSavedUri = null,
-                    aiPanel = openAiAfterLoad,
-                )
-            }
-            openAiAfterLoad = false
+            onImageLoaded(loaded.first, loaded.second)
         }
+    }
+
+    /**
+     * Debug-only entry point used by the emulator run: opens a photo bundled in the debug
+     * assets, so the UI can be driven without the system photo picker.
+     */
+    fun openSampleFromAssets(name: String = "sample.jpg") {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, progressRes = R.string.loading) }
+            val context = getApplication<Application>()
+            val loaded = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bitmap = context.assets.open(name).use { BitmapFactory.decodeStream(it) }
+                        ?: return@runCatching null
+                    val file = File(
+                        ImageStore.originalsDir(context),
+                        "sample_${System.currentTimeMillis()}.jpg",
+                    )
+                    if (!ImageStore.saveBitmap(file, bitmap, 95, false)) return@runCatching null
+                    val preview = BitmapUtils.scaleToMax(bitmap, Pipeline.PREVIEW_MAX)
+                    file to preview
+                }.getOrNull()
+            }
+            if (loaded == null) {
+                _state.update {
+                    it.copy(
+                        busy = false, progressRes = null,
+                        message = context.getString(R.string.image_load_failed), messageIsError = true,
+                    )
+                }
+                return@launch
+            }
+            onImageLoaded(loaded.first, loaded.second)
+        }
+    }
+
+    private fun onImageLoaded(file: File, bitmap: Bitmap) {
+        undoStack.clear(); redoStack.clear(); pendingEditSnapshot = null
+        _state.update {
+            it.copy(
+                screen = Screen.Editor,
+                originalPath = file.absolutePath,
+                sourcePath = file.absolutePath,
+                originalPreview = bitmap,
+                sourcePreview = bitmap,
+                preview = bitmap,
+                params = Params(),
+                presetId = null,
+                presetName = null,
+                editType = "local",
+                activeTool = null,
+                busy = false, progressRes = null,
+                canUndo = false, canRedo = false,
+                showOriginal = false,
+                imageWidth = bitmap.width, imageHeight = bitmap.height,
+                lastSavedUri = null,
+                aiPanel = openAiAfterLoad,
+            )
+        }
+        openAiAfterLoad = false
     }
 
     fun openRecord(record: EditRecord) {

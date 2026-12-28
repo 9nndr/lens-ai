@@ -86,6 +86,12 @@ def fatal(reason):
     print("FATAL:", reason)
 
 
+def finish():
+    if results["fatal"]:
+        print("steps:", results["steps"])
+        sys.exit(1)
+
+
 def main():
     adb("logcat", "-c")
     adb("shell", "am", "force-stop", PKG)
@@ -97,7 +103,7 @@ def main():
     results["steps"]["app_launched"] = bool(nodes)
     if not nodes:
         fatal("no UI nodes after launch")
-        return
+        finish()
 
     # the editor must have loaded the bundled sample: the title row shows its pixel size
     size_node = find(nodes, "×")
@@ -108,14 +114,14 @@ def main():
     presets = find(nodes, "Presets", "وصفات جاهزة")
     if presets is None:
         fatal("the presets chip is missing in the editor")
-        return
+        finish()
     tap(presets, "presets chip")
     shot("02_presets.png")
 
     snapseed = find(ui_nodes(), "Snapseed Natural", "سنابسيد الطبيعي")
     if snapseed is None:
         fatal("the Snapseed Natural preset is missing")
-        return
+        finish()
     tap(snapseed, "snapseed natural")
     time.sleep(4)
     shot("03_snapseed_applied.png")
@@ -135,7 +141,7 @@ def main():
     save = find(ui_nodes(), "Save", "حفظ")
     if save is None:
         fatal("the save button is missing")
-        return
+        finish()
     tap(save, "save")
     time.sleep(5)
     shot("06_saved.png")

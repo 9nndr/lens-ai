@@ -96,13 +96,7 @@ fun AppRoot(vm: AppViewModel) {
         val intent = activity?.intent
         if (BuildConfig.DEBUG && intent?.getBooleanExtra("open_sample", false) == true) {
             // Debug builds only: the emulator run opens the bundled sample without the picker.
-            runCatching {
-                val file = java.io.File(context.cacheDir, "sample.jpg")
-                context.assets.open("sample.jpg").use { input ->
-                    file.outputStream().use { output -> input.copyTo(output) }
-                }
-                vm.openImage(Uri.fromFile(file))
-            }
+            vm.openSampleFromAssets()
             return@LaunchedEffect
         }
         val data = intent?.data
