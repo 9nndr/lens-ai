@@ -76,10 +76,7 @@ fun SettingsScreen(vm: AppViewModel, onChooseFolder: () -> Unit) {
 
         SectionHeader(stringResource(R.string.language))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ToolChip(stringResource(R.string.theme_system), language == "system") {
-                language = "system"; vm.setLanguage("system"); activity?.recreate()
-            }
-            ToolChip("العربية", language == "ar") {
+            ToolChip("العربية", language != "en") {
                 language = "ar"; vm.setLanguage("ar"); activity?.recreate()
             }
             ToolChip("English", language == "en") {
@@ -161,7 +158,7 @@ fun SettingsScreen(vm: AppViewModel, onChooseFolder: () -> Unit) {
                     OutlinedTextField(
                         value = workerToken,
                         onValueChange = { workerToken = it; vm.setWorkerToken(it) },
-                        label = { Text("Worker token") },
+                        label = { Text(stringResource(R.string.worker_token)) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true,

@@ -14,13 +14,12 @@ object Prefs {
     fun raw(context: Context): SharedPreferences =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun languageTag(context: Context): String? = when (raw(context).getString("language", "system")) {
-        "ar" -> "ar"
+    fun languageTag(context: Context): String? = when (raw(context).getString("language", "ar")) {
         "en" -> "en"
-        else -> null
+        else -> "ar"
     }
 
-    fun language(context: Context): String = raw(context).getString("language", "system") ?: "system"
+    fun language(context: Context): String = raw(context).getString("language", "ar") ?: "ar"
     fun setLanguage(context: Context, value: String) = raw(context).edit().putString("language", value).apply()
 
     fun themeMode(context: Context): String = raw(context).getString("theme", "dark") ?: "dark"

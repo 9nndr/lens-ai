@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
+import com.lensai.app.R
 import com.lensai.app.imageprocessing.BitmapUtils
 import com.lensai.app.network.Http
 import com.lensai.app.settings.Prefs
@@ -37,7 +38,7 @@ class AiClient(private val context: Context) {
         if (mode == "worker") {
             val base = Prefs.workerUrl(context).trimEnd('/')
             if (base.isBlank()) {
-                return@withContext AiResult.Failed("No Worker URL is set in Settings.", false)
+                return@withContext AiResult.Failed(context.getString(R.string.ai_error_no_worker_url), false)
             }
             url = "$base/v1/edit"
             auth = Prefs.workerToken(context).ifBlank { null }
@@ -54,7 +55,7 @@ class AiClient(private val context: Context) {
             out.toByteArray()
         }
         val prompt = Prompting.build(instruction)
-        var lastError = "Unknown error"
+        var lastError = context.getString(R.string.ai_error_unknown)
         var retryable = true
         repeat(3) { attempt ->
             val body = MultipartBody.Builder()
@@ -78,12 +79,12 @@ class AiClient(private val context: Context) {
                             JSONObject(text).optJSONObject("error")?.optString("message")
                         }.getOrNull()
                         lastError = when (response.code) {
-                            401 -> "The API key was rejected (401). Check the key in Settings."
-                            403 -> "This key is not allowed to use the images API (403)."
-                            404 -> "The server or model was not found (404). Check the Worker URL."
-                            429 -> "Rate limit or quota reached (429). Try again later."
-                            400 -> parsed ?: "The request was rejected (400)."
-                            else -> parsed ?: "The server returned HTTP ${response.code}."
+                            401 -> context.getString(R.string.ai_error_401)
+                            403 -> context.getString(R.string.ai_error_403)
+                            404 -> context.getString(R.string.ai_error_404)
+                            429 -> context.getString(R.string.ai_error_429)
+                            400 -> parsed ?: context.getString(R.string.ai_error_400)
+                            else -> parsed ?: context.getString(R.string.ai_error_http, response.code)
                         }
                         retryable = response.code == 429 || response.code >= 500
                         if (retryable && attempt < 2) {
@@ -95,16 +96,16 @@ class AiClient(private val context: Context) {
                         val json = JSONObject(text)
                         val b64 = json.optJSONArray("data")?.optJSONObject(0)?.optString("b64_json").orEmpty()
                         if (b64.isBlank()) {
-                            return@withContext AiResult.Failed("The server returned no image.", true)
+                            return@withContext AiResult.Failed(context.getString(R.string.ai_error_no_image), true)
                         }
                         val decoded = Base64.decode(b64, Base64.DEFAULT)
                         val bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.size)
-                            ?: return@withContext AiResult.Failed("The returned image could not be read.", false)
+                            ?: return@withContext AiResult.Failed(context.getString(R.string.ai_error_bad_image), false)
                         return@withContext AiResult.Ok(bitmap)
                     }
                 }
             } catch (io: IOException) {
-                lastError = "Network problem: ${io.message ?: "connection failed"}"
+                lastError = context.getString(R.string.ai_error_network, io.message ?: "")
                 retryable = true
                 if (attempt < 2) delay(1500L * (attempt + 1))
             }

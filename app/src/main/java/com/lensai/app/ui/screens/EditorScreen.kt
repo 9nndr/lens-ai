@@ -247,6 +247,7 @@ fun EditorScreen(vm: AppViewModel, state: AppState) {
 
 @Composable
 private fun PresetPanel(vm: AppViewModel, state: AppState) {
+    val customName = stringResource(R.string.custom_preset_default, state.history.size + 1)
     Column(Modifier.fillMaxWidth()) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(Presets.all) { preset ->
@@ -276,7 +277,7 @@ private fun PresetPanel(vm: AppViewModel, state: AppState) {
         }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { vm.saveCustomPreset("Custom ${state.history.size + 1}") }) {
+            TextButton(onClick = { vm.saveCustomPreset(customName) }) {
                 Text(stringResource(R.string.save_custom_preset))
             }
             Spacer(Modifier.weight(1f))

@@ -128,4 +128,17 @@
     <string name="value_reset">Reset</string>
     <string name="image_size">%1$d × %2$d</string>
     <string name="error_prefix">Error: %1$s</string>
+    <string name="worker_token">Worker token</string>
+    <string name="custom_preset_default">Custom copy %1$d</string>
+    <string name="ai_error_no_worker_url">No Worker URL is saved in Settings.</string>
+    <string name="ai_error_unknown">Unknown error</string>
+    <string name="ai_error_401">The API key was rejected (401). Check the key in Settings.</string>
+    <string name="ai_error_403">This key is not allowed to use the images API (403).</string>
+    <string name="ai_error_404">The server or model was not found (404). Check the Worker URL.</string>
+    <string name="ai_error_429">Rate limit or quota reached (429). Try again later.</string>
+    <string name="ai_error_400">The request was rejected (400).</string>
+    <string name="ai_error_http">The server returned HTTP %1$d.</string>
+    <string name="ai_error_no_image">The server returned no image.</string>
+    <string name="ai_error_bad_image">The returned image could not be read.</string>
+    <string name="ai_error_network">Network problem: %1$s</string>
 </resources>
