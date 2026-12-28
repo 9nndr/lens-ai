@@ -81,6 +81,8 @@
     <string name="detect_face">اكتشاف الوجه</string>
     <string name="face_not_found">لم يتم العثور على وجه في هذه الصورة</string>
     <string name="face_size">الحجم</string>
+    <string name="face_noise">تقليل تشويش الوجه</string>
+    <string name="face_warmth">لون البشرة</string>
     <string name="face_feather">نعومة الحواف</string>
     <string name="selective_title">تحديد انتقائي على الوجه</string>
     <string name="preset_applied">تم تطبيق الوصفة</string>

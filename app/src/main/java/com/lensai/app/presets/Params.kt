@@ -36,6 +36,8 @@ data class Params(
     val faceContrast: Float = 0f,
     val faceStructure: Float = 0f,
     val faceSharpen: Float = 0f,
+    val faceNoise: Float = 0f,
+    val faceWarmth: Float = 0f,
     val faceCx: Float = 0.5f,
     val faceCy: Float = 0.42f,
     val faceRx: Float = 0.20f,
@@ -88,7 +90,8 @@ data class Params(
 
     val hasFaceAdjustments: Boolean
         get() = faceSelective &&
-            (faceBrightness != 0f || faceContrast != 0f || faceStructure != 0f || faceSharpen != 0f)
+            (faceBrightness != 0f || faceContrast != 0f || faceStructure != 0f ||
+                faceSharpen != 0f || faceNoise != 0f || faceWarmth != 0f)
 
     val hasCurvePoints: Boolean
         get() = curveBlack != 0f || curveWhite != 100f || curveMidIn != 50f || curveMidOut != 50f

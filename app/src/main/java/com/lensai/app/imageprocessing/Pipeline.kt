@@ -276,18 +276,48 @@ object Pipeline {
         val k = if (kernel % 2 == 0) kernel + 1 else kernel
         Imgproc.GaussianBlur(mask, mask, Size(k.toDouble(), k.toDouble()), 0.0)
 
-        withL(rgb) { l ->
+        val lab = Mat()
+        Imgproc.cvtColor(rgb, lab, Imgproc.COLOR_RGB2Lab)
+        val channels = ArrayList<Mat>(3)
+        Core.split(lab, channels)
+        try {
+            val l = channels[0]
             val adjusted = l.clone()
             val lut = lutMat(toneCurve(Params(brightness = p.faceBrightness, contrast = p.faceContrast)))
             Core.LUT(adjusted, lut, adjusted)
             lut.release()
+            if (p.faceNoise > 0f) {
+                // luminance denoise inside the face only, so the background keeps its texture
+                val smoothed = Mat()
+                Imgproc.bilateralFilter(adjusted, smoothed, 5, 20.0 + p.faceNoise * 0.8, 5.0)
+                smoothed.copyTo(adjusted)
+                smoothed.release()
+            }
             unsharp(adjusted, 1.2, p.faceSharpen / 100.0 * 1.5)
             val sigma = max(2.0, min(rgb.cols(), rgb.rows()) / 120.0)
             unsharp(adjusted, sigma, p.faceStructure / 100.0)
             blendGray(l, adjusted, mask)
             adjusted.release()
+
+            if (p.faceWarmth != 0f) {
+                // skin colour: a small shift on the a/b axes, applied only inside the mask
+                val warmA = channels[1].clone()
+                val warmB = channels[2].clone()
+                Core.add(warmA, Scalar(p.faceWarmth * 0.12), warmA)
+                Core.add(warmB, Scalar(p.faceWarmth * 0.10), warmB)
+                blendGray(channels[1], warmA, mask)
+                blendGray(channels[2], warmB, mask)
+                warmA.release()
+                warmB.release()
+            }
+
+            Core.merge(channels, lab)
+            Imgproc.cvtColor(lab, rgb, Imgproc.COLOR_Lab2RGB)
+        } finally {
+            lab.release()
+            channels.forEach { it.release() }
+            mask.release()
         }
-        mask.release()
     }
 
     private fun applyVignette(rgb: Mat, value: Float) {

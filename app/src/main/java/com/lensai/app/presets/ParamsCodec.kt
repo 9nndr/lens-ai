@@ -10,15 +10,16 @@ object ParamsCodec {
         p.curveBlack, p.curveWhite, p.curveMidIn, p.curveMidOut,
         if (p.faceSelective) 1f else 0f,
         p.faceBrightness, p.faceContrast, p.faceStructure, p.faceSharpen,
+        p.faceNoise, p.faceWarmth,
         p.faceCx, p.faceCy, p.faceRx, p.faceRy, p.faceFeather,
         if (p.whiteBalanceLast) 1f else 0f,
     ).joinToString(",")
 
     fun decode(raw: String): Params? {
         val parts = raw.split(",")
-        if (parts.size != 32) return null
+        if (parts.size != 34) return null
         val v = parts.mapNotNull { it.trim().toFloatOrNull() }
-        if (v.size != 32) return null
+        if (v.size != 34) return null
         return Params(
             brightness = v[0], contrast = v[1], saturation = v[2], ambiance = v[3],
             highlights = v[4], shadows = v[5], warmth = v[6], tint = v[7], curves = v[8],
@@ -29,9 +30,10 @@ object ParamsCodec {
             faceSelective = v[21] > 0.5f,
             faceBrightness = v[22], faceContrast = v[23], faceStructure = v[24],
             faceSharpen = v[25],
-            faceCx = v[26], faceCy = v[27], faceRx = v[28], faceRy = v[29],
-            faceFeather = v[30],
-            whiteBalanceLast = v[31] > 0.5f,
+            faceNoise = v[26], faceWarmth = v[27],
+            faceCx = v[28], faceCy = v[29], faceRx = v[30], faceRy = v[31],
+            faceFeather = v[32],
+            whiteBalanceLast = v[33] > 0.5f,
         )
     }
 }

@@ -298,6 +298,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(presetPanel = !it.presetPanel, activeTool = null) }
     }
 
+    fun setFaceNoise(value: Float) {
+        val s = _state.value
+        if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)
+        _state.update { it.copy(params = it.params.copy(faceNoise = value.coerceIn(0f, 100f))) }
+        renderChannel.trySend(Unit)
+    }
+
+    fun setFaceWarmth(value: Float) {
+        val s = _state.value
+        if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)
+        _state.update { it.copy(params = it.params.copy(faceWarmth = value.coerceIn(-100f, 100f))) }
+        renderChannel.trySend(Unit)
+    }
+
     fun setFaceFeather(value: Float) {
         val s = _state.value
         if (pendingEditSnapshot == null) pendingEditSnapshot = snapshotOf(s)

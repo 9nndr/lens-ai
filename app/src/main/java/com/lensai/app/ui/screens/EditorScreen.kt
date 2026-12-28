@@ -306,6 +306,22 @@ private fun FacePanel(vm: AppViewModel, state: AppState) {
             onReset = { vm.setFaceArea(0.5f, 0.42f, 0.2f, 0.26f) },
         )
         ValueSlider(
+            label = stringResource(R.string.face_noise),
+            value = state.params.faceNoise,
+            min = 0f, max = 100f,
+            onChange = { vm.setFaceNoise(it) },
+            onCommit = { vm.commitPending() },
+            onReset = { vm.setFaceNoise(0f) },
+        )
+        ValueSlider(
+            label = stringResource(R.string.face_warmth),
+            value = state.params.faceWarmth,
+            min = -100f, max = 100f,
+            onChange = { vm.setFaceWarmth(it) },
+            onCommit = { vm.commitPending() },
+            onReset = { vm.setFaceWarmth(0f) },
+        )
+        ValueSlider(
             label = stringResource(R.string.face_feather),
             value = state.params.faceFeather * 100f,
             min = 0f, max = 100f,
