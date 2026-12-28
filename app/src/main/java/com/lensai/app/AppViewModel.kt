@@ -144,7 +144,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ opening images
 
-    private data class Loaded(val file: File? = null, val bitmap: Bitmap? = null, val error: String? = null)
+    private data class Loaded(
+        val file: File? = null,
+        val bitmap: Bitmap? = null,
+        val error: String? = null,
+        val sourceWidth: Int = 0,
+        val sourceHeight: Int = 0,
+    )
 
     fun openImage(uri: Uri) {
         viewModelScope.launch {
@@ -163,7 +169,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 return@launch
             }
-            onImageLoaded(loaded.file, loaded.bitmap)
+            onImageLoaded(loaded.file, loaded.bitmap, loaded.sourceWidth, loaded.sourceHeight)
         }
     }
 
@@ -179,7 +185,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (decoded.bitmap == null) {
             return Loaded(file = file, error = "decode failed: ${decoded.error ?: "unknown"}")
         }
-        return Loaded(file = file, bitmap = decoded.bitmap)
+        return Loaded(
+            file = file,
+            bitmap = decoded.bitmap,
+            sourceWidth = decoded.sourceWidth,
+            sourceHeight = decoded.sourceHeight,
+        )
     }
 
     /**
@@ -214,7 +225,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun onImageLoaded(file: File, bitmap: Bitmap) {
+    private fun onImageLoaded(file: File, bitmap: Bitmap, sourceWidth: Int = 0, sourceHeight: Int = 0) {
         undoStack.clear(); redoStack.clear(); pendingEditSnapshot = null
         _state.update {
             it.copy(
@@ -232,7 +243,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 busy = false, progressRes = null,
                 canUndo = false, canRedo = false,
                 showOriginal = false,
-                imageWidth = bitmap.width, imageHeight = bitmap.height,
+                imageWidth = if (sourceWidth > 0) sourceWidth else bitmap.width,
+                imageHeight = if (sourceHeight > 0) sourceHeight else bitmap.height,
                 lastSavedUri = null,
                 aiPanel = openAiAfterLoad,
             )

@@ -8,7 +8,13 @@ import java.io.File
 import kotlin.math.max
 
 /** A decode attempt: either a bitmap, or the reason it failed, in words a person can read. */
-data class DecodeOutcome(val bitmap: Bitmap?, val error: String? = null) {
+data class DecodeOutcome(
+    val bitmap: Bitmap?,
+    val error: String? = null,
+    /** Size of the photo on disk, not of the downscaled preview. */
+    val sourceWidth: Int = 0,
+    val sourceHeight: Int = 0,
+) {
     val ok: Boolean get() = bitmap != null
 }
 
@@ -51,7 +57,14 @@ object BitmapUtils {
         val bitmap = decoded.getOrNull() ?: runCatching { decodeWithImageDecoder(file, maxDim) }.getOrNull()
             ?: return DecodeOutcome(null, decoded.exceptionOrNull()?.let { describe(it) } ?: "the decoder returned no image")
         val rotation = readRotation(file)
-        return DecodeOutcome(if (rotation == 0f) bitmap else rotate(bitmap, rotation), null)
+        val turned = if (rotation == 0f) bitmap else rotate(bitmap, rotation)
+        val rotated = rotation == 90f || rotation == 270f
+        return DecodeOutcome(
+            bitmap = turned,
+            error = null,
+            sourceWidth = if (rotated) bounds.outHeight else bounds.outWidth,
+            sourceHeight = if (rotated) bounds.outWidth else bounds.outHeight,
+        )
     }
 
     fun decode(file: File, maxDim: Int): Bitmap? = decodeFile(file, maxDim).bitmap
